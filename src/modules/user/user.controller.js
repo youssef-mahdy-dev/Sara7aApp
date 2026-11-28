@@ -48,19 +48,19 @@ router.patch(
   userService.coverImages
 );
 
-
+//{/:userId}
 router.delete(
-  "/freeze-account/{:userId}",
+  "/freeze-account{/:userId}",
   authentication({ tokenType: tokenTypeEnum.ACCESS }),
   authorization({
-    accessRoles: [roleEnum.USER, roleEnum.ADMIN],
-  }),
+  accessRoles: [roleEnum.USER, roleEnum.ADMIN],
+}),
   validation(freezeAccountSchema),
   userService.freezeAccount
 );
 
 router.patch(
-  "/:userId/restore-account",
+  "/restore-account/:userId",
   authentication({ tokenType: tokenTypeEnum.ACCESS }),
   authorization({
     accessRoles: [ roleEnum.ADMIN],

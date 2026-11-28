@@ -14,7 +14,7 @@ import { OAuth2Client } from "google-auth-library";
 
 
 export const signup = async (req, res, next) => {
-  const { firstName, lastName, email, password, gender, phone } = req.body;
+  const { firstName, lastName, email, password, gender, phone ,role} = req.body;
 
   const checkUser = await dbService.findOne({
     model: UserModel,
@@ -26,6 +26,8 @@ export const signup = async (req, res, next) => {
   }
 
   const otp = customAlphabet("0123456789", 6)();
+  console.log("otp :",otp);
+  
   const hashedOTP = await hash({ plaintext: otp });
   const hashedPassword = await hash({ plaintext: password });
   const encryptedData = asymmetricEncrypt(phone);
@@ -43,6 +45,7 @@ export const signup = async (req, res, next) => {
         phone: encryptedData,
         confirmEmailOTP: hashedOTP,
         confirmEmailOTPExpireAt: new Date(Date.now() + 5 * 60 * 1000),
+        role
       },
     ],
   });
@@ -71,7 +74,7 @@ export const login = async (req, res, next) => {
   });
 
   if (!checkUser) {
-    return next(new Error("User Not Found", { cause: 404 }));
+    return next(new Error("Invalid Email or Password", { cause: 404 }));
   }
 
   if (!(await compare({ plaintext: password, hash: checkUser.password })))

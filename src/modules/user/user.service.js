@@ -5,7 +5,7 @@ import { asymmetricDecrypt } from "../../utils/encryption/encryption.utils.js";
 
 import { successResponse } from "../../utils/successResponse.utils.js";
 import { verifyToken } from "../../utils/token/token.utils.js";
-import UserModel from "../../DB/models/user.model.js";
+import UserModel, { roleEnum } from "../../DB/models/user.model.js";
 import { cloudBinaryConfig } from "../../utils/cloudinary/cloudinary.util.js";
 
 export const listAllUsers = async (req, res, next) => {
@@ -175,13 +175,14 @@ const updatedUser = await dbService.findOneAndUpdate({
 export const restoreAccount = async (req, res, next) => {
   const { userId } = req.params;
 
+console.log("userId",userId);
 
   const updatedUser = await dbService.findOneAndUpdate({
     model: UserModel,
     filter: {
       _id: userId,
       freezedAt: { $exists: true },
-      freezedBy: req.user._id,
+      freezedBy: userId,
     },
     data: {
       $unset: {
@@ -189,10 +190,12 @@ export const restoreAccount = async (req, res, next) => {
         freezedBy: true,
       },
       restoredAt: Date.now(),
-      restoredBy: req.user._id,
+      restoredBy: userId,
     },
   });
 
+  console.log(updatedUser);
+  
   return updatedUser
     ? successResponse({
         res,

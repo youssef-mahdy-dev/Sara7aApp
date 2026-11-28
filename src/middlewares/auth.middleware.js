@@ -1,6 +1,6 @@
 import * as dbService from "../DB/dbService.js";
 import TokenModel from "../DB/models/token.model.js";
-import UserModel from "../DB/models/user.model.js";
+import UserModel, { roleEnum } from "../DB/models/user.model.js";
 import { getSignature, verifyToken } from "../utils/token/token.utils.js";
 
 export const tokenTypeEnum = {
@@ -74,9 +74,14 @@ export const authentication = ({ tokenType = tokenTypeEnum.ACCESS } = {}) => {
 
 export const authorization = ({ accessRoles = [] } = {}) => {
   return (req, res, next) => {
-  if (!req.user || !accessRoles.includes(req.user.role)) {
+    console.log("User Role:", req.user?.role);
+    console.log("Access Roles:", accessRoles);
+    console.log("Role Enum:", roleEnum);
+
+    if (!req.user || !accessRoles.includes(req.user.role)) {
       return next(new Error("Unauthorized Access", { cause: 403 }));
     }
+
     return next();
   };
 };

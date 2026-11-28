@@ -15,7 +15,7 @@ const bootstrap = async (app, express) => {
   app.use(express.json());
 
   app.use(helmet());
-  app.use(cors(corsOptions));
+  app.use(cors(corsOptions()));
 
   app.use("/uploads", express.static(path.resolve("src/uploads")));
 
@@ -30,7 +30,7 @@ const bootstrap = async (app, express) => {
     legacyHeaders: false,
   });
 
-  app.use(limiter);
+  // app.use(limiter);
   await connectDB();
 
   app.get("/", (req, res) => {

@@ -18,7 +18,7 @@ export async function sendEmail({
   });
 
   const info = await transporter.sendMail({
-    from: `"Saraha App" <MFSxXAW@gmail.com>`,
+    from: `"Saraha App" ${process.env.EMAIL}`,
     to,
     subject,
     text,

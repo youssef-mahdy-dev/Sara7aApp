@@ -65,11 +65,9 @@ export const generalFields = {
   otp: joi.string(),
 
   id: joi.string().custom((value, helper) => {
-    return (
-      Types.ObjectId.isValid(value) ||
-      helper.message("Invalid ObjectId Format")
-    );
-  }),
+  if (!Types.ObjectId.isValid(value)) {
+    return helper.message("Invalid ObjectId Format");
+  }}),
   role:joi.string().valid(...Object.values(roleEnum)).default(roleEnum.USER),
   file: {
     fieldname: joi.string(),
