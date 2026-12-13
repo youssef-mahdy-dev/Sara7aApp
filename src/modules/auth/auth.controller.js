@@ -1,6 +1,6 @@
 import { Router } from "express";
 import * as authService from "./auth.service.js";
-import { authentication } from "../../middlewares/auth.middleware.js";
+import { authentication, tokenTypeEnum } from "../../middlewares/auth.middleware.js";
 import { validation } from "../../middlewares/validation.middleware.js";
 
 import {
@@ -24,10 +24,15 @@ router.patch(
 );
 router.post("/resend-otp", authService.resendOTP);
 
-router.post("/logout", authentication, authService.logout);
+router.post("/logout", authentication({tokenType:tokenTypeEnum.ACCESS}), authService.logout);
 
-router.post("/refresh-token", authService.refreshToken);
 
+
+router.post(
+  "/refresh-token",
+  authentication({ tokenType: tokenTypeEnum.REFRESH }),
+  authService.refreshToken
+);
 router.patch("/forget-password", validation(forgetPasswordSchema),authService.forgetPassword);
 router.patch("/reset-password", validation(resetPasswordSchema),authService.resetPassword);
 

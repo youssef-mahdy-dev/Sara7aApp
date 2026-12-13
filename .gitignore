@@ -1,2 +1,4 @@
 node_modules
 /src/config
+/private_key.pem
+/public_key.pem

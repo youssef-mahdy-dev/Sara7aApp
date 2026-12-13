@@ -8,13 +8,18 @@ import { eventEmitter } from "../../utils/events/email.event.utils.js";
 import { compare, hash } from "../../utils/hashing/hashing.utils.js";
 
 import { successResponse } from "../../utils/successResponse.utils.js";
-import { generateToken, getNewLoginCredentials, verifyToken } from "../../utils/token/token.utils.js";
+import {
+  generateToken,
+  getNewLoginCredentials,
+  getSignature,
+  verifyToken,
+} from "../../utils/token/token.utils.js";
 import TokenModel from "../../DB/models/token.model.js";
 import { OAuth2Client } from "google-auth-library";
 
-
 export const signup = async (req, res, next) => {
-  const { firstName, lastName, email, password, gender, phone ,role} = req.body;
+  const { firstName, lastName, email, password, gender, phone, role } =
+    req.body;
 
   const checkUser = await dbService.findOne({
     model: UserModel,
@@ -26,12 +31,10 @@ export const signup = async (req, res, next) => {
   }
 
   const otp = customAlphabet("0123456789", 6)();
-  console.log("otp :",otp);
-  
+
   const hashedOTP = await hash({ plaintext: otp });
   const hashedPassword = await hash({ plaintext: password });
-  const encryptedData = asymmetricEncrypt(phone);
-
+  const encryptedData = phone ? asymmetricEncrypt(phone) : undefined;
 
   const user = await dbService.create({
     model: UserModel,
@@ -45,7 +48,7 @@ export const signup = async (req, res, next) => {
         phone: encryptedData,
         confirmEmailOTP: hashedOTP,
         confirmEmailOTPExpireAt: new Date(Date.now() + 5 * 60 * 1000),
-        role
+        role,
       },
     ],
   });
@@ -56,12 +59,22 @@ export const signup = async (req, res, next) => {
     firstName,
   });
 
+  const dataInRes =  {
+  user: user.map((createdUser) => ({
+    _id: createdUser._id,
+    firstName: createdUser.firstName,
+    lastName: createdUser.lastName,
+    email: createdUser.email,
+    role: createdUser.role,
+    createdAt: createdUser.createdAt,
+  })),
+}
 
   return successResponse({
     res,
     statusCode: 201,
     message: "User Created Successfully",
-    data: { user },
+    data: dataInRes,
   });
 };
 
@@ -84,7 +97,11 @@ export const login = async (req, res, next) => {
     return next(new Error("Confirm Your Email", { cause: 400 }));
   }
 
- const {accessToken,refreshToken} = await getNewLoginCredentials(checkUser)
+  if (checkUser.freezedAt) {
+    return next(new Error("Account is frozen", { cause: 403 }));
+  }
+
+  const { accessToken, refreshToken } = await getNewLoginCredentials(checkUser);
   return successResponse({
     res,
     statusCode: 200,
@@ -220,35 +237,22 @@ export const logout = async (req, res, next) => {
 };
 
 export const refreshToken = async (req, res, next) => {
-  const { refreshtoken } = req.headers;
+  const [prefix] = req.headers.authorization.split(" ");
+  
+  if (prefix !== req.user.role) {
+    return next(new Error("Please log in again", { cause: 401 }));
+  }
 
-  const decoded = verifyToken({
-    token: refreshtoken,
-    secretKey: process.env.TOKEN_REFRESH_SECRET,
-  });
 
-  const accessToken = generateToken({
-    payload: {
-      id: decoded.id,
-      email: decoded.email,
-    },
-    secretKey: process.env.TOKEN_ACCESS_SECRET,
-    options: {
-      expiresIn: parseInt(process.env.ACCESS_TOKEN_EXPIRES_IN),
-      jwtid: uuid(),
-    },
-  });
+  const {accessToken} = await getNewLoginCredentials(req.user)
 
   return successResponse({
     res,
     statusCode: 200,
     message: "Token Refreshed Successfully",
-    data: {
-      accessToken,
-    },
+    data: { accessToken },
   });
 };
-
 export const forgetPassword = async (req, res, next) => {
   const { email } = req.body;
 
@@ -346,114 +350,111 @@ export const resetPassword = async (req, res, next) => {
 
 const client = new OAuth2Client(process.env.CLIENT_ID);
 
-
 export const loginWithGmail = async (req, res, next) => {
-    try {
-        const { idToken } = req.body;
+  try {
+    const { idToken } = req.body;
 
-        const ticket = await client.verifyIdToken({
-            idToken,
-            audience: process.env.CLIENT_ID,
-        });
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: process.env.CLIENT_ID,
+    });
 
-        const payload = ticket.getPayload();
+    const payload = ticket.getPayload();
 
-        if (!payload || !payload.email || !payload.email_verified) {
-            return next(
-                new Error("Google email is not verified", { cause: 401 })
-            );
-        }
-
-        const {
-            sub: googleId,
-            email,
-            given_name,
-            family_name,
-        } = payload;
-
-        let user = await dbService.findOne({
-            model: UserModel,
-            filter: {
-                googleId,
-                providers: providerEnum.GOOGLE,
-            },
-        });
-
-        if (!user) {
-            const existingUser = await dbService.findOne({
-                model: UserModel,
-                filter: { email },
-            });
-
-            if (existingUser) {
-                if (existingUser.providers === providerEnum.SYSTEM) {
-                    return next(
-                        new Error(
-                            "This email is already registered. Please login using your password.",
-                            { cause: 409 }
-                        )
-                    );
-                }
-
-                return next(
-                    new Error("Google account does not match the registered account", {
-                        cause: 409,
-                    })
-                );
-            }
-
-            const [newUser] = await dbService.create({
-                model: UserModel,
-                data: [{
-                    firstName: given_name || "Google",
-                    lastName: family_name || "User",
-                    email,
-                    googleId,
-                    providers: providerEnum.GOOGLE,
-                    confirmEmail: new Date(),
-                }],
-            });
-
-            user = newUser;
-        }
-
-        const accessToken = generateToken({
-            payload: {
-                id: user._id,
-                email: user.email,
-            },
-            secretKey: process.env.TOKEN_ACCESS_SECRET,
-            options: {
-                expiresIn: parseInt(process.env.ACCESS_TOKEN_EXPIRES_IN),
-                jwtid: uuid(),
-            },
-        });
-
-        const refreshToken = generateToken({
-            payload: {
-                id: user._id,
-                email: user.email,
-            },
-            secretKey: process.env.TOKEN_REFRESH_SECRET,
-            options: {
-                expiresIn: parseInt(process.env.REFRESH_TOKEN_EXPIRES_IN),
-                jwtid: uuid(),
-            },
-        });
-
-        return res.status(200).json({
-            message: "Google login successful",
-            data: {
-                accessToken,
-                refreshToken,
-            },
-        });
-
-    } catch (error) {
-        return next(
-            new Error("Google login failed: " + error.message, {
-                cause: 401,
-            })
-        );
+    if (!payload || !payload.email || !payload.email_verified) {
+      return next(new Error("Google email is not verified", { cause: 401 }));
     }
+
+    const { sub: googleId, email, given_name, family_name } = payload;
+
+    let user = await dbService.findOne({
+      model: UserModel,
+      filter: {
+        googleId,
+        providers: providerEnum.GOOGLE,
+      },
+    });
+
+    if (!user) {
+      const existingUser = await dbService.findOne({
+        model: UserModel,
+        filter: { email },
+      });
+
+      if (existingUser) {
+        if (existingUser.providers === providerEnum.SYSTEM) {
+          return next(
+            new Error(
+              "This email is already registered. Please login using your password.",
+              { cause: 409 },
+            ),
+          );
+        }
+
+        return next(
+          new Error("Google account does not match the registered account", {
+            cause: 409,
+          }),
+        );
+      }
+
+      const [newUser] = await dbService.create({
+        model: UserModel,
+        data: [
+          {
+            firstName: given_name || "Google",
+            lastName: family_name || "User",
+            email,
+            googleId,
+            providers: providerEnum.GOOGLE,
+            confirmEmail: new Date(),
+          },
+        ],
+      });
+
+      user = newUser;
+    }
+
+    if (user.freezedAt) {
+      return next(new Error("Account is frozen", { cause: 403 }));
+    }
+
+    const accessToken = generateToken({
+      payload: {
+        id: user._id,
+        email: user.email,
+      },
+      secretKey: process.env.TOKEN_ACCESS_SECRET,
+      options: {
+        expiresIn: parseInt(process.env.ACCESS_TOKEN_EXPIRES_IN),
+        jwtid: uuid(),
+      },
+    });
+
+    const refreshToken = generateToken({
+      payload: {
+        id: user._id,
+        email: user.email,
+      },
+      secretKey: process.env.TOKEN_REFRESH_SECRET,
+      options: {
+        expiresIn: parseInt(process.env.REFRESH_TOKEN_EXPIRES_IN),
+        jwtid: uuid(),
+      },
+    });
+
+    return res.status(200).json({
+      message: "Google login successful",
+      data: {
+        accessToken,
+        refreshToken,
+      },
+    });
+  } catch (error) {
+    return next(
+      new Error("Google login failed: " + error.message, {
+        cause: 401,
+      }),
+    );
+  }
 };

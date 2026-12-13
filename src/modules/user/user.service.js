@@ -8,15 +8,12 @@ import { verifyToken } from "../../utils/token/token.utils.js";
 import UserModel, { roleEnum } from "../../DB/models/user.model.js";
 import { cloudBinaryConfig } from "../../utils/cloudinary/cloudinary.util.js";
 
+
+
 export const listAllUsers = async (req, res, next) => {
   const users = await dbService.find({
     model: UserModel,
-    populate: [
-      {
-        path: "messages",
-        select: "-_id",
-      },
-    ],
+    select: "firstName lastName email role gender createdAt",
   });
   return successResponse({
     res,
@@ -25,7 +22,6 @@ export const listAllUsers = async (req, res, next) => {
     data: { users },
   });
 };
-
 export const updateProfile = async (req, res, next) => {
   const { firstName, lastName, gender } = req.body;
 
@@ -140,11 +136,17 @@ export const coverImages = async (req, res, next) => {
 export const freezeAccount = async (req, res, next) => {
   const { userId } = req.params;
 
-  if (userId && req.user.role !== roleEnum.ADMIN) {
-    return next(
-      new Error("You are not authorized to freeze account")
-    );
-  }
+
+if (
+  userId &&
+
+  req.user.role !== roleEnum.ADMIN
+) {
+  return next(
+    new Error("You are not authorized to freeze account", { cause: 403 })
+  );
+}
+
 
 const updatedUser = await dbService.findOneAndUpdate({
     model: UserModel,

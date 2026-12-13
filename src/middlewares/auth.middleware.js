@@ -37,7 +37,7 @@ const decodedToken = async ({
 
   const revokedToken = await dbService.findOne({
     model: TokenModel,
-    filter: { jwtId: decoded.jti },
+    filter: { jwtid: decoded.jti },
   });
 
   if (revokedToken) {

@@ -19,16 +19,21 @@ const bootstrap = async (app, express) => {
 
   app.use("/uploads", express.static(path.resolve("src/uploads")));
 
-  const limiter = rateLimit({
-    windowMs: 5 * 60 * 1000,
-    limit: 5,
+
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 50,
+  statusCode: 429,
+  message: {
     statusCode: 429,
-    message: {
-      statusCode: 429,
-      message: "Too Many Requests, Please try again later",
-    },
-    legacyHeaders: false,
-  });
+    message: "Too Many Requests, Please try again later",
+  },
+  legacyHeaders: false,
+  standardHeaders: "draft-7",
+});
+
+app.use("/api/v1/auth", limiter);
 
   // app.use(limiter);
   await connectDB();

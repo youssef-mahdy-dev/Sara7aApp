@@ -36,18 +36,8 @@ export const sendMessage = async (req, res, next) => {
 export const getMessages = async (req, res, next) => {
   const messages = await dbService.find({
     model: MessageModel,
-    populate: [
-      {
-        path: "messages",
-        select: "content receiverId senderId",
-        populate: [
-          {
-            path: "senderId",
-            select: "firstName lastName email",
-          },
-        ],
-      },
-    ],
+    filter: { receiverId: req.user._id },
+    select: "content receiverId createdAt",
   });
 
   return successResponse({
@@ -57,5 +47,4 @@ export const getMessages = async (req, res, next) => {
     data: { messages },
   });
 };
-
 

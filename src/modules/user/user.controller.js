@@ -11,8 +11,13 @@ import {  cloudFileUploadMulter } from "../../utils/multer/cloud.multer.js";
 
 const router = Router();
 
-router.get("/", userService.listAllUsers);
 
+router.get(
+  "/",
+  authentication({ tokenType: tokenTypeEnum.ACCESS }),
+  authorization({ accessRoles: [roleEnum.ADMIN] }),
+  userService.listAllUsers
+);
 router.patch(
     "/update",
     authentication,

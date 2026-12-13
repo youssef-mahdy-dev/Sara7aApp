@@ -11,7 +11,6 @@ export const signupSchema = {
     confirmPassword: generalFields.confirmPassword.required(),
     gender: generalFields.gender,
     phone: generalFields.phone,
-    role:generalFields.role
   }),
 };
 
