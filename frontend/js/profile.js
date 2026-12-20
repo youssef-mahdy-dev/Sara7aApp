@@ -20,6 +20,139 @@ function copyMyId() {
   showSuccess(document.getElementById("successBox"), "User id copied.");
 }
 
+// Shows the profile image inside the avatar circle.
+// Shows the profile image inside the avatar circle.
+function renderAvatar(url) {
+  const img = document.getElementById("avatarImg");
+  const fallback = document.getElementById("avatarFallback");
+  if (!img) return;
+
+  if (!url) {
+    img.removeAttribute("src");
+    img.style.display = "none";
+    if (fallback) fallback.style.display = "flex";
+    return;
+  }
+
+  img.onerror = function () {
+    img.style.display = "none";
+    if (fallback) fallback.style.display = "flex";
+  };
+  img.onload = function () {
+    img.style.display = "block";
+    if (fallback) fallback.style.display = "none";
+  };
+
+  img.src = url;
+  img.alt = "Profile image";
+}
+// Builds the cover slider from the cover image urls.
+function renderCovers(urls) {
+  const carousel = document.getElementById("coverCarousel");
+  const slides = document.getElementById("coverSlides");
+  const countEl = document.getElementById("coverCount");
+
+  const validUrls = Array.isArray(urls)
+    ? urls.map((u) => (typeof u === "string" ? u.trim() : "")).filter(Boolean)
+    : [];
+
+  if (countEl) {
+    countEl.textContent = validUrls.length + " / 4 uploaded";
+  }
+
+  if (!carousel || !slides || validUrls.length === 0) {
+    if (carousel) carousel.style.display = "none";
+    return;
+  }
+
+  slides.innerHTML = "";
+
+  validUrls.forEach(function (url, index) {
+    const item = document.createElement("div");
+    item.className = "carousel-item h-100" + (index === 0 ? " active" : "");
+
+    const img = document.createElement("img");
+    img.className = "d-block w-100 h-100";
+    img.style.objectFit = "cover";
+    img.style.objectPosition = "center 20%";
+    img.alt = "Cover " + (index + 1);
+    img.onerror = function () {
+      item.remove();
+      const remaining = slides.querySelectorAll(".carousel-item");
+      if (remaining.length > 0 && !slides.querySelector(".carousel-item.active")) {
+        remaining[0].classList.add("active");
+      } else if (remaining.length === 0) {
+        carousel.style.display = "none";
+      }
+    };
+    img.src = url; // بدون escapeHtml
+
+    item.appendChild(img);
+    slides.appendChild(item);
+  });
+
+  // إخفاء أسهم التنقل لو صورة واحدة فقط
+  const prevBtn = carousel.querySelector(".carousel-control-prev");
+  const nextBtn = carousel.querySelector(".carousel-control-next");
+  const showControls = validUrls.length > 1;
+  if (prevBtn) prevBtn.style.display = showControls ? "" : "none";
+  if (nextBtn) nextBtn.style.display = showControls ? "" : "none";
+
+  carousel.style.display = "block";
+}
+
+// Restores the last avatar and cover images saved in this browser.
+function loadSavedMedia() {
+  const savedAvatar = localStorage.getItem("sara7a_avatar");
+  if (savedAvatar) {
+    renderAvatar(savedAvatar);
+  }
+
+  const savedCovers = localStorage.getItem("sara7a_covers");
+  if (savedCovers) {
+    try {
+      renderCovers(JSON.parse(savedCovers));
+    } catch (e) {
+      localStorage.removeItem("sara7a_covers");
+    }
+  }
+}
+
+// Loads my profile from the backend and shows the avatar and the covers.
+async function loadProfile() {
+  try {
+    const result = await apiFetch("/user/me", { method: "GET" });
+    if (!result || !result.data || !result.data.user) {
+      return;
+    }
+
+    const user = result.data.user;
+
+    if (user._id) {
+      localStorage.setItem("sara7a_user_id", user._id);
+      $("#myId").text(user._id);
+    }
+
+    if (user.cloudProfileImage && user.cloudProfileImage.secure_url) {
+      localStorage.setItem("sara7a_avatar", user.cloudProfileImage.secure_url);
+      renderAvatar(user.cloudProfileImage.secure_url);
+    }
+
+    if (Array.isArray(user.cloudCoverImages) && user.cloudCoverImages.length) {
+      const urls = user.cloudCoverImages
+        .map(function (image) {
+          return image.secure_url;
+        })
+        .filter(Boolean);
+
+      localStorage.setItem("sara7a_covers", JSON.stringify(urls));
+      renderCovers(urls);
+    }
+  } catch (error) {
+    // Keep whatever was saved in the browser.
+  }
+}
+
 // Uploads the profile image.
 async function uploadProfileImage(event) {
   event.preventDefault();
@@ -46,9 +179,18 @@ async function uploadProfileImage(event) {
 
   try {
     const result = await requestForm("/user/profile-image", form, "PATCH");
-    const avatarUrl = result.data.user.cloudProfileImage.secure_url;
-    localStorage.setItem("sara7a_avatar", avatarUrl);
-    document.getElementById("avatarImg").src = avatarUrl;
+    const data = result && result.data ? result.data : {};
+    const avatarUrl =
+      data.profileImageUrl ||
+      (data.user &&
+        data.user.cloudProfileImage &&
+        data.user.cloudProfileImage.secure_url);
+
+    if (avatarUrl) {
+      localStorage.setItem("sara7a_avatar", avatarUrl);
+      renderAvatar(avatarUrl);
+    }
+
     showSuccess(successBox, "Profile image uploaded.");
   } catch (error) {
     showError(alertBox, error.message);
@@ -90,7 +232,19 @@ async function uploadCoverImages(event) {
   spinner.classList.remove("d-none");
 
   try {
-    await requestForm("/user/cover-images", form, "PATCH");
+    const result = await requestForm("/user/cover-images", form, "PATCH");
+    const data = result && result.data ? result.data : {};
+    const coverUrls =
+      data.coverImageUrls ||
+      (Array.isArray(data.user && data.user.cloudCoverImages)
+        ? data.user.cloudCoverImages.map((img) => img.secure_url).filter(Boolean)
+        : []);
+
+    if (coverUrls.length > 0) {
+      localStorage.setItem("sara7a_covers", JSON.stringify(coverUrls));
+      renderCovers(coverUrls);
+    }
+
     showSuccess(successBox, "Cover images uploaded.");
   } catch (error) {
     showError(alertBox, error.message);
@@ -107,11 +261,12 @@ async function freezeMyAccount() {
   hideAlert(alertBox);
 
   try {
-    await request("/user/freeze-account", {
+    await apiFetch("/user/freeze-account", {
       method: "DELETE",
-      token: getAccessToken(),
     });
     clearTokens();
+    localStorage.removeItem("sara7a_avatar");
+    localStorage.removeItem("sara7a_covers");
     window.location.href = "../auth/login.html";
   } catch (error) {
     showError(alertBox, error.message);
@@ -137,6 +292,8 @@ $(document).ready(function () {
   }
 
   showMyId();
+  loadSavedMedia();
+  loadProfile();
 
   $("#copyIdButton").on("click", copyMyId);
   $("#profileImageForm").on("submit", uploadProfileImage);
