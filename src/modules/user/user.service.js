@@ -79,34 +79,38 @@ export const uploadProfileImage = async (req, res, next) => {
 };
 
 export const profileImage = async (req, res, next) => {
+  if (!req.file) {
+    return next(new Error("Please upload a profile image", { cause: 400 }));
+  }
+
   const { public_id, secure_url } = await cloudBinaryConfig().uploader.upload(
     req.file.path,
-    {
-      folder: `Sera7aApp/Users/${req.user._id}`,
-    },
+    { folder: `Sera7aApp/Users/${req.user._id}` },
   );
+
+  const oldPublicId = req.user.cloudProfileImage?.public_id;
 
   const user = await dbService.findOneAndUpdate({
     model: UserModel,
     filter: { _id: req.user._id },
     data: { cloudProfileImage: { public_id, secure_url } },
+    options: { new: true },
   });
 
-
-  if (req.user.cloudProfileImage?.public_id) {
-    await cloudBinaryConfig().uploader.destroy(
-      req.user.cloudProfileImage.public_id,
-    );
+  if (oldPublicId) {
+    await cloudBinaryConfig().uploader.destroy(oldPublicId);
   }
 
   return successResponse({
     res,
     statusCode: 200,
     message: "Profile Image",
-    data: { user },
+    data: {
+      user,
+      profileImageUrl: secure_url,
+    },
   });
 };
-
 export const coverImages = async (req, res, next) => {
   const attachments = [];
   for (const file of req.files) {

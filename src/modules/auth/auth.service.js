@@ -109,7 +109,7 @@ export const login = async (req, res, next) => {
     res,
     statusCode: 200,
     message: "User LoggedIn Successfully",
-    data: { accessToken, refreshToken },
+    data: { accessToken, refreshToken ,role: checkUser.role},
   });
 };
 

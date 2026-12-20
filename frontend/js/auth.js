@@ -167,7 +167,13 @@ async function handleLogin(event) {
     const result = await request("/auth/login", { method: "POST", body: body });
     const tokens = result && result.data ? result.data : {};
     saveTokens(tokens.accessToken, tokens.refreshToken);
-    window.location.href = "../user/inbox.html";
+    localStorage.setItem("sara7a_role", tokens.role || "USER");
+
+    if (tokens.role === "ADMIN") {
+      window.location.href = "../user/admin.html";
+    } else {
+      window.location.href = "../user/inbox.html";
+    }
   } catch (error) {
     if (error.message === "Confirm Your Email") {
       showError(
@@ -319,8 +325,9 @@ function initAuthPage() {
   if (loginForm) {
     // Someone already logged in does not need this page.
     if (hasValidAccessToken()) {
-      clearTokens();
-      window.location.href = "../user/inbox.html";
+      const role = localStorage.getItem("sara7a_role");
+      window.location.href =
+        role === "ADMIN" ? "../user/admin.html" : "../user/inbox.html";
       return;
     }
     loginForm.addEventListener("submit", handleLogin);

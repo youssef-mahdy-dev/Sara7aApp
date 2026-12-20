@@ -15,6 +15,11 @@ function getRefreshToken() {
   return localStorage.getItem(REFRESH_KEY);
 }
 
+// Returns the role stored at login: USER or ADMIN.
+function getAuthPrefix() {
+  return localStorage.getItem("sara7a_role") || "USER";
+}
+
 // Saves both tokens after a successful login.
 function saveTokens(accessToken, refreshToken) {
   localStorage.setItem(ACCESS_KEY, accessToken);
@@ -27,6 +32,7 @@ function saveTokens(accessToken, refreshToken) {
 function clearTokens() {
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
+  localStorage.removeItem("sara7a_role");
 }
 
 // Builds a readable message from any failed response body.
@@ -62,7 +68,7 @@ async function request(path, options) {
     headers["Content-Type"] = "application/json";
   }
   if (options.token) {
-    headers["Authorization"] = "USER " + options.token;
+    headers["Authorization"] = getAuthPrefix() + " " + options.token;
   }
 
   const response = await fetch(API_BASE + path, {
@@ -139,7 +145,7 @@ async function requestForm(path, formData, method) {
   const headers = {};
   const token = getAccessToken();
   if (token) {
-    headers["Authorization"] = "USER " + token;
+    headers["Authorization"] = getAuthPrefix() + " " + token;
   }
 
   const response = await fetch(API_BASE + path, {

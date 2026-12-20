@@ -14,8 +14,8 @@ const router = Router();
 
 router.get(
   "/",
-  // authentication({ tokenType: tokenTypeEnum.ACCESS }),
-  // authorization({ accessRoles: [roleEnum.USER] }),
+  authentication({ tokenType: tokenTypeEnum.ACCESS }),
+  authorization({ accessRoles: [roleEnum.ADMIN] }),
   userService.listAllUsers
 );
 router.patch(
@@ -66,10 +66,10 @@ router.delete(
 
 router.patch(
   "/restore-account/:userId",
-  // authentication({ tokenType: tokenTypeEnum.ACCESS }),
-  // authorization({
-  //   accessRoles: [ roleEnum.ADMIN],
-  // }),
+  authentication({ tokenType: tokenTypeEnum.ACCESS }),
+  authorization({
+    accessRoles: [ roleEnum.ADMIN],
+  }),
   validation(restoreAccountSchema),
   userService.restoreAccount
 );
@@ -77,8 +77,8 @@ router.patch(
 
 router.delete(
   "/:userId",
-  // authentication({ tokenType: tokenTypeEnum.ACCESS }),
-  // authorization({ accessRoles: [roleEnum.ADMIN] }),
+  authentication({ tokenType: tokenTypeEnum.ACCESS }),
+  authorization({ accessRoles: [roleEnum.ADMIN] }),
   validation(deleteAccountSchema),
   userService.deleteAccount
 );
