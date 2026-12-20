@@ -64,7 +64,6 @@ export const coverImagesSchema = {
 
                 path: generalFields.file.path.required(),
 
-                finalPath: generalFields.file.finalPath.required(),
             })
         )
         .max(4)

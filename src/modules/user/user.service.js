@@ -79,7 +79,7 @@ export const uploadProfileImage = async (req, res, next) => {
 };
 
 export const profileImage = async (req, res, next) => {
-  const { public_id, secure_url } = await cloudninaryConfig().uploader.upload(
+  const { public_id, secure_url } = await cloudBinaryConfig().uploader.upload(
     req.file.path,
     {
       folder: `Sera7aApp/Users/${req.user._id}`,
@@ -94,7 +94,7 @@ export const profileImage = async (req, res, next) => {
 
 
   if (req.user.cloudProfileImage?.public_id) {
-    await cloudninaryConfig().uploader.destroy(
+    await cloudBinaryConfig().uploader.destroy(
       req.user.cloudProfileImage.public_id,
     );
   }
@@ -110,7 +110,7 @@ export const profileImage = async (req, res, next) => {
 export const coverImages = async (req, res, next) => {
   const attachments = [];
   for (const file of req.files) {
-    const { public_id, secure_url } = await cloudninaryConfig().uploader.upload(
+    const { public_id, secure_url } = await cloudBinaryConfig().uploader.upload(
       file.path,
       {
         folder: `Sera7aApp/Users/${req.user._id}`,
@@ -177,7 +177,6 @@ const updatedUser = await dbService.findOneAndUpdate({
 export const restoreAccount = async (req, res, next) => {
   const { userId } = req.params;
 
-console.log("userId",userId);
 
   const updatedUser = await dbService.findOneAndUpdate({
     model: UserModel,
@@ -196,7 +195,6 @@ console.log("userId",userId);
     },
   });
 
-  console.log(updatedUser);
   
   return updatedUser
     ? successResponse({

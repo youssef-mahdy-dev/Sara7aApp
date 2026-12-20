@@ -60,5 +60,11 @@ export const findOneAndUpdate = async ({
 } = {}) => {
   return await model.findByIdAndUpdate(filter, data, options);
 };
-
+export const findOneAndDelete = async ({
+  model,
+  filter = {},
+  options = {},
+} = {}) => {
+  return await model.findOneAndDelete(filter, options);
+};
 

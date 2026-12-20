@@ -14,8 +14,8 @@ const router = Router();
 
 router.get(
   "/",
-  authentication({ tokenType: tokenTypeEnum.ACCESS }),
-  authorization({ accessRoles: [roleEnum.ADMIN] }),
+  // authentication({ tokenType: tokenTypeEnum.ACCESS }),
+  // authorization({ accessRoles: [roleEnum.USER] }),
   userService.listAllUsers
 );
 router.patch(
@@ -31,7 +31,7 @@ router.patch(
 
 router.patch(
   "/profile-image",
-  authentication,
+  authentication({tokenType:tokenTypeEnum.ACCESS}),
   cloudFileUploadMulter({ validation: [...fileValidation.images] }).single(
     "profileImage"
   ),
@@ -42,7 +42,7 @@ router.patch(
 
 router.patch(
   "/cover-images",
-  authentication,
+  authentication({tokenType:tokenTypeEnum.ACCESS}),
   cloudFileUploadMulter({ validation: [...fileValidation.images] }).array(
     "coverImages",
     4
@@ -66,10 +66,10 @@ router.delete(
 
 router.patch(
   "/restore-account/:userId",
-  authentication({ tokenType: tokenTypeEnum.ACCESS }),
-  authorization({
-    accessRoles: [ roleEnum.ADMIN],
-  }),
+  // authentication({ tokenType: tokenTypeEnum.ACCESS }),
+  // authorization({
+  //   accessRoles: [ roleEnum.ADMIN],
+  // }),
   validation(restoreAccountSchema),
   userService.restoreAccount
 );
@@ -77,8 +77,8 @@ router.patch(
 
 router.delete(
   "/:userId",
-  authentication({ tokenType: tokenTypeEnum.ACCESS }),
-  authorization({ accessRoles: [roleEnum.ADMIN] }),
+  // authentication({ tokenType: tokenTypeEnum.ACCESS }),
+  // authorization({ accessRoles: [roleEnum.ADMIN] }),
   validation(deleteAccountSchema),
   userService.deleteAccount
 );

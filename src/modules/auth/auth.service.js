@@ -80,11 +80,14 @@ export const signup = async (req, res, next) => {
 
 export const login = async (req, res, next) => {
   const { email, password } = req.body;
+  
 
   const checkUser = await dbService.findOne({
     model: UserModel,
     filter: { email },
   });
+  console.log(checkUser);
+  
 
   if (!checkUser) {
     return next(new Error("Invalid Email or Password", { cause: 404 }));

@@ -13,6 +13,8 @@ const decodedToken = async ({
   tokenType = tokenTypeEnum.ACCESS,
 } = {}) => {
   const [prefix, token] = authorization?.split(" ") || [];
+  console.log(prefix);
+  
  
   
   if (!prefix || !token) {
