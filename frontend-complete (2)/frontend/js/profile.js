@@ -1,8 +1,17 @@
 // Controls the profile page: the user id, the pictures and freezing the account.
 
-// Puts the saved user id on the page.
+// Puts the user id on the page, reading it from the token when needed.
 function showMyId() {
-  const id = localStorage.getItem("sara7a_user_id");
+  let id = localStorage.getItem("sara7a_user_id");
+
+  if (!id) {
+    const payload = decodeToken(getAccessToken() || "");
+    if (payload && payload.id) {
+      id = payload.id;
+      localStorage.setItem("sara7a_user_id", id);
+    }
+  }
+
   $("#myId").text(id || "log in again to load it from the API");
 }
 
@@ -115,41 +124,6 @@ function loadSavedMedia() {
     } catch (e) {
       localStorage.removeItem("sara7a_covers");
     }
-  }
-}
-
-// Loads my profile from the backend and shows the avatar and the covers.
-async function loadProfile() {
-  try {
-    const result = await apiFetch("/user/me", { method: "GET" });
-    if (!result || !result.data || !result.data.user) {
-      return;
-    }
-
-    const user = result.data.user;
-
-    if (user._id) {
-      localStorage.setItem("sara7a_user_id", user._id);
-      $("#myId").text(user._id);
-    }
-
-    if (user.cloudProfileImage && user.cloudProfileImage.secure_url) {
-      localStorage.setItem("sara7a_avatar", user.cloudProfileImage.secure_url);
-      renderAvatar(user.cloudProfileImage.secure_url);
-    }
-
-    if (Array.isArray(user.cloudCoverImages) && user.cloudCoverImages.length) {
-      const urls = user.cloudCoverImages
-        .map(function (image) {
-          return image.secure_url;
-        })
-        .filter(Boolean);
-
-      localStorage.setItem("sara7a_covers", JSON.stringify(urls));
-      renderCovers(urls);
-    }
-  } catch (error) {
-    // Keep whatever was saved in the browser.
   }
 }
 
@@ -293,7 +267,6 @@ $(document).ready(function () {
 
   showMyId();
   loadSavedMedia();
-  loadProfile();
 
   $("#copyIdButton").on("click", copyMyId);
   $("#profileImageForm").on("submit", uploadProfileImage);

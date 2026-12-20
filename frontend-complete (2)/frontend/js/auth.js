@@ -169,6 +169,11 @@ async function handleLogin(event) {
     saveTokens(tokens.accessToken, tokens.refreshToken);
     localStorage.setItem("sara7a_role", tokens.role || "USER");
 
+    const payload = decodeToken(tokens.accessToken);
+    if (payload && payload.id) {
+      localStorage.setItem("sara7a_user_id", payload.id);
+    }
+
     if (tokens.role === "ADMIN") {
       window.location.href = "../user/admin.html";
     } else {

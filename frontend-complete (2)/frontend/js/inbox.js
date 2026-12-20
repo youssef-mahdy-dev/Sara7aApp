@@ -53,14 +53,19 @@ async function loadMessages() {
   }
 }
 
-// Shows the saved user id, when the signup page stored one.
+// Shows the user id, reading it from the token when needed.
 function showMyId() {
-  const id = localStorage.getItem("sara7a_user_id");
-  if (id) {
-    $("#myId").text(id);
-  } else {
-    $("#myId").text("sign up again to see it, or read it from the signup response");
+  let id = localStorage.getItem("sara7a_user_id");
+
+  if (!id) {
+    const payload = decodeToken(getAccessToken() || "");
+    if (payload && payload.id) {
+      id = payload.id;
+      localStorage.setItem("sara7a_user_id", id);
+    }
   }
+
+  $("#myId").text(id || "log in again to load it from the API");
 }
 
 // Logs the user out and sends them back to the login page.

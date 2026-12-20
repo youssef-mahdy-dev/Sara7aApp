@@ -104,6 +104,13 @@ async function apiFetch(path, options) {
   try {
     return await request(path, options);
   } catch (error) {
+    // The token belongs to an account that no longer exists.
+    if (error.message === "Not Registered Account") {
+      clearTokens();
+      window.location.href = "../auth/login.html";
+      return null;
+    }
+
     if (error.status !== 401) {
       throw error;
     }
@@ -140,19 +147,22 @@ async function apiFetch(path, options) {
   }
 }
 
-// Sends a file upload (FormData) and returns the parsed JSON body.
-async function requestForm(path, formData, method) {
+// Sends one FormData request with the given token.
+async function sendForm(path, formData, method, token) {
   const headers = {};
-  const token = getAccessToken();
   if (token) {
     headers["Authorization"] = getAuthPrefix() + " " + token;
   }
 
-  const response = await fetch(API_BASE + path, {
+  return fetch(API_BASE + path, {
     method: method || "PATCH",
     headers: headers,
     body: formData,
   });
+}
+
+// Reads a FormData response and returns the parsed JSON body.
+async function readFormResponse(response) {
 
   const text = await response.text();
   let data = null;
@@ -171,6 +181,43 @@ async function requestForm(path, formData, method) {
   }
 
   return data;
+}
+
+// Refreshes the access token once and returns the new one, or null.
+async function refreshAccessToken() {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return null;
+
+  try {
+    const refreshed = await request("/auth/refresh-token", {
+      method: "POST",
+      token: refreshToken,
+    });
+    const newAccessToken =
+      refreshed && refreshed.data ? refreshed.data.accessToken : null;
+    if (!newAccessToken) return null;
+    saveTokens(newAccessToken, refreshToken);
+    return newAccessToken;
+  } catch (error) {
+    return null;
+  }
+}
+
+// Sends a file upload (FormData) and returns the parsed JSON body.
+async function requestForm(path, formData, method) {
+  let response = await sendForm(path, formData, method, getAccessToken());
+
+  if (response.status === 401) {
+    const newToken = await refreshAccessToken();
+    if (!newToken) {
+      clearTokens();
+      window.location.href = "../auth/login.html";
+      return null;
+    }
+    response = await sendForm(path, formData, method, newToken);
+  }
+
+  return readFormResponse(response);
 }
 
 // Shows a red alert with the given text.
