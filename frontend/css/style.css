@@ -1,0 +1,489 @@
+/* Sara7a front-end theme.
+   Bootstrap handles the layout, this file only adds the look. */
+
+:root {
+  --brand-1: #6d5efc;
+  --brand-2: #b44df0;
+  --ink: #14162b;
+  --muted: #6b7280;
+  --line: #e7e9f2;
+  --soft: #f5f6fb;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  background-color: var(--soft);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ---------- navbar ---------- */
+
+.navbar {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.navbar-brand {
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.4px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar-brand:hover {
+  color: var(--brand-1);
+}
+
+.brand-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  display: inline-block;
+}
+
+.navbar .nav-link {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: var(--brand-1);
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  border: 0;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background: linear-gradient(135deg, #5b4df0, #a43ce0);
+  border: 0;
+}
+
+.btn-outline-primary {
+  border-color: var(--brand-1);
+  color: var(--brand-1);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--brand-1);
+  border-color: var(--brand-1);
+}
+
+.btn-lg {
+  padding: 12px 26px;
+}
+
+/* ---------- landing hero ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 64px 48px;
+  margin: 40px auto;
+  color: #fff;
+  background: linear-gradient(135deg, #5b4df0 0%, #8b46e8 55%, #c04ae0 100%);
+  box-shadow: 0 24px 60px rgba(109, 94, 252, 0.35);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  right: -120px;
+  top: -160px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero h1 {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.15;
+}
+
+.hero p.lead {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 17px;
+  max-width: 560px;
+}
+
+.hero .btn-light {
+  color: var(--brand-1);
+  font-weight: 700;
+}
+
+.hero .btn-outline-light {
+  border-width: 2px;
+  font-weight: 700;
+}
+
+.hero-card {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+  padding: 18px 20px;
+  font-size: 14px;
+}
+
+/* ---------- feature cards ---------- */
+
+.feature-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  height: 100%;
+}
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: linear-gradient(135deg, rgba(109, 94, 252, 0.12), rgba(180, 77, 240, 0.12));
+  color: var(--brand-1);
+  margin-bottom: 14px;
+}
+
+.feature-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.feature-card p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 0;
+}
+
+/* ---------- auth pages ---------- */
+
+.auth-wrap {
+  max-width: 980px;
+  margin: 40px auto;
+}
+
+.auth-shell {
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(20, 22, 43, 0.1);
+  border: 1px solid var(--line);
+}
+
+.auth-side {
+  background: linear-gradient(160deg, #5b4df0 0%, #8b46e8 60%, #c04ae0 100%);
+  color: #fff;
+  padding: 44px 38px;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-side::after {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  bottom: -120px;
+  right: -100px;
+}
+
+.auth-side h2 {
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.5px;
+}
+
+.auth-side p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+}
+
+.auth-side ul {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.auth-side ul li {
+  margin-bottom: 12px;
+  padding-left: 26px;
+  position: relative;
+}
+
+.auth-side ul li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: #b6f7d0;
+}
+
+.auth-form {
+  padding: 40px 38px;
+}
+
+.auth-form h1 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.auth-form .subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+/* ---------- forms ---------- */
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b3f52;
+}
+
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 10px 13px;
+  font-size: 14px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand-1);
+  box-shadow: 0 0 0 4px rgba(109, 94, 252, 0.12);
+}
+
+.alert {
+  border-radius: 12px;
+  font-size: 14px;
+  border: 0;
+}
+
+.alert-danger {
+  background-color: #fee9ec;
+  color: #b4232f;
+}
+
+.alert-success {
+  background-color: #e6f8ee;
+  color: #147a45;
+}
+
+/* ---------- app pages ---------- */
+
+.page-head {
+  margin: 32px 0 20px;
+}
+
+.page-head h1 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+
+.page-head p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 0;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 10px 30px rgba(20, 22, 43, 0.05);
+}
+
+.message-list {
+  min-height: 240px;
+}
+
+.message-item {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: #fff;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.message-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(20, 22, 43, 0.07);
+}
+
+.message-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.message-date {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.counter {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  padding: 48px 20px;
+}
+
+.empty-state .emoji {
+  font-size: 34px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.id-hint {
+  font-family: ui-monospace, Consolas, monospace;
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+.modal-content {
+  border: 0;
+  border-radius: 16px;
+}
+
+/* ---------- profile page ---------- */
+
+.profile-header {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(20, 22, 43, 0.05);
+}
+
+.profile-cover {
+  height: 150px;
+  background: linear-gradient(135deg, #5b4df0 0%, #8b46e8 55%, #c04ae0 100%);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 14px 18px;
+}
+
+.cover-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(20, 22, 43, 0.35);
+  backdrop-filter: blur(6px);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.profile-header-body {
+  padding: 0 26px 24px;
+}
+
+.profile-avatar-wrap {
+  margin-top: -48px;
+  position: relative;
+  z-index: 2;
+}
+
+.profile-avatar {
+  width: 92px;
+  height: 92px;
+  border-radius: 24px;
+  border: 4px solid #fff;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  font-size: 32px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(20, 22, 43, 0.14);
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-id-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.panel.danger-zone {
+  background: #fffafa;
+  border-color: #f3c6cc;
+  box-shadow: none;
+}
+
+footer.site-footer {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 40px 0 30px;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .hero {
+    padding: 40px 24px;
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+  .auth-form,
+  .auth-side {
+    padding: 30px 24px;
+  }
+}
